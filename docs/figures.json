@@ -1,0 +1,20 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 6,
+  "flow_stage_titles": [
+    "Read contigs and depth",
+    "Build contig profiles",
+    "Collect alignment links",
+    "Calibrate and cluster",
+    "Refine groups and recruit",
+    "Resolve and write bin labels"
+  ],
+  "tool": "SiltWeaver",
+  "category": "binning",
+  "ontology_task": "binning-v2",
+  "feed_date": "2026-11-18",
+  "ontology_row_count": 48,
+  "tool_method_count": 22,
+  "ontology_outside_count": 10,
+  "ontology_alt": "SiltWeaver is not ranked in binning (no scored comparison). It uses 22 ontology methods; 10 are outside the reference library (7 textbook, 1 none recorded, 1 published in field, 1 related in field)."
+}

@@ -1,0 +1,292 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "SiltWeaver",
+  "category": "binning",
+  "author": {
+    "model": "Codex (active authoring session)",
+    "date": "2026-11-18"
+  },
+  "inputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA",
+      "read": true
+    },
+    {
+      "id": "depth",
+      "label": "Sample depth",
+      "format": "TSV",
+      "read": true
+    },
+    {
+      "id": "bams",
+      "label": "BAM manifest",
+      "format": "text",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "bins",
+      "label": "Bin labels",
+      "format": "TSV"
+    }
+  ],
+  "stages": [
+    {
+      "id": "load",
+      "title": "Read contigs and depth",
+      "detail": "Load contig sequences and sample depths. Find contacts between contig ends.",
+      "condition": null,
+      "reads": [
+        "contigs",
+        "depth"
+      ],
+      "drops": null,
+      "methods": [
+        "auxiliary_evidence/sequence_overlap/end_overlap_links"
+      ],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            12,
+            12
+          ],
+          "snippet": "Assembly assembly(argv[1],argv[2]);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            13,
+            13
+          ],
+          "snippet": "auto edges=terminal_contacts(assembly);"
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "Build contig profiles",
+      "detail": "Measure strand-symmetric four-mer frequencies, sequence landmarks and depth for each contig.",
+      "condition": null,
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "composition_features/composition_summary/gc_content",
+        "composition_features/kmer_profile/multi_k",
+        "composition_features/kmer_profile/tetranucleotide",
+        "composition_features/linear_transform/discriminant_projection",
+        "composition_features/linear_transform/fixed_basis_projection",
+        "noise_model/composition_uncertainty/length_dependent_variance",
+        "noise_model/composition_uncertainty/within_contig_covariance"
+      ],
+      "evidence": [
+        {
+          "file": "signature.hpp",
+          "lines": [
+            121,
+            121
+          ],
+          "snippet": "base[words.tetra_index[w4]]=2*std::sqrt("
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            17,
+            17
+          ],
+          "snippet": "signature.extract(assembly,&marks,&patches);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            22,
+            22
+          ],
+          "snippet": "profiles.push_back(individual(c,assembly.ns));"
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "title": "Collect alignment links",
+      "detail": "Add links from available BAMs, weight the contacts and correct library bias.",
+      "condition": null,
+      "reads": [
+        "bams"
+      ],
+      "drops": null,
+      "methods": [
+        "auxiliary_evidence/read_pair_links/hard_link_grouping",
+        "auxiliary_evidence/read_pair_links/soft_link_evidence"
+      ],
+      "evidence": [
+        {
+          "file": "contacts.hpp",
+          "lines": [
+            274,
+            274
+          ],
+          "snippet": "if(manifest==\"-\") return;"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            23,
+            23
+          ],
+          "snippet": "bam_contacts(assembly,argv[3],edges);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            29,
+            29
+          ],
+          "snippet": "correct_library_bias(profiles,edges,assembly.ns);"
+        }
+      ]
+    },
+    {
+      "id": "cluster",
+      "title": "Calibrate and cluster",
+      "detail": "Calibrate the distance model on contig profiles and contacts, then cluster the resulting units.",
+      "condition": null,
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "clustering_core/centroid_clustering/leader_clustering",
+        "clustering_core/hierarchical_clustering/agglomerative",
+        "distance/noise_normalised_statistic/variance_weighted_sum"
+      ],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            31,
+            31
+          ],
+          "snippet": "metric.calibrate(profiles,edges);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            32,
+            32
+          ],
+          "snippet": "Units units(profiles,edges,metric);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            37,
+            37
+          ],
+          "snippet": "cluster.discover();"
+        }
+      ]
+    },
+    {
+      "id": "refine",
+      "title": "Refine groups and recruit",
+      "detail": "Merge groups, split distinct modes and recruit contigs using profiles, contacts and landmarks.",
+      "condition": null,
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "refinement/merge/connectivity_merge",
+        "refinement/merge/rule_threshold_merge",
+        "refinement/merge/statistical_merge_test",
+        "refinement/purification/outlier_removal",
+        "refinement/recruitment/centroid_assignment",
+        "refinement/recruitment/neighbour_vote",
+        "refinement/split/mixture_model_split"
+      ],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            38,
+            38
+          ],
+          "snippet": "consolidate(cluster,edges,marks);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            39,
+            39
+          ],
+          "snippet": "separate_modes(cluster,edges,marks);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            42,
+            42
+          ],
+          "snippet": "auto bins=recruit(profiles,edges,cluster,marks,rivals,pending);"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Resolve and write bin labels",
+      "detail": "Reconcile sequence patches and emit one contig name and bin label for each assigned contig.",
+      "condition": null,
+      "reads": [],
+      "drops": null,
+      "methods": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            43,
+            43
+          ],
+          "snippet": "patch_reconciliation(bins,profiles,cluster,patches,rivals);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            48,
+            48
+          ],
+          "snippet": "for(int i=0;i<int(bins.size());++i) if(bins[i]>=0)"
+        }
+      ]
+    }
+  ],
+  "loops": [],
+  "bypass": [],
+  "rows": [
+    [
+      "load"
+    ],
+    [
+      "profile"
+    ],
+    [
+      "contact"
+    ],
+    [
+      "cluster"
+    ],
+    [
+      "refine"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "source": {
+    "files": [
+      "contacts.hpp",
+      "main.cpp",
+      "run.sh",
+      "signature.hpp"
+    ]
+  }
+}

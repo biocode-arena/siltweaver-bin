@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="881" viewBox="0 0 480 881" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How SiltWeaver works</title>
+<desc id="figure-description">SiltWeaver, binning: 6 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="880" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">SiltWeaver</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">binning · default run in the frozen source</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,225 V249" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,338 V362" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,451 V475" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,564 V588" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,677 V701" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,769 V793" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M86.6667,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="contigs"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="depth"/>
+<path d="M393.333,112 V126 H10 V406.5 H16" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-late-input="bams"/>
+<g data-stage="load">
+<rect x="16" y="136" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="148" width="8" height="8" transform="rotate(45 32 152)" fill="#D55E00"/>
+<text x="40" y="155.96" font-size="11" fill="#56657a" font-weight="600">Auxiliary evidence</text>
+<text x="28" y="178.04" font-size="14" fill="#202c3a" font-weight="600">Read contigs and depth</text>
+<text x="28" y="198.32" font-size="12" fill="#56657a">Load contig sequences and sample depths. Find contacts between</text>
+<text x="28" y="213.32" font-size="12" fill="#56657a">contig ends.</text>
+</g>
+<g data-stage="profile">
+<rect x="16" y="249" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="261" width="8" height="8" transform="rotate(45 32 265)" fill="#D55E00"/>
+<text x="40" y="268.96" font-size="11" fill="#56657a" font-weight="600">Composition features · Noise model</text>
+<text x="28" y="291.04" font-size="14" fill="#202c3a" font-weight="600">Build contig profiles</text>
+<text x="28" y="311.32" font-size="12" fill="#56657a">Measure strand-symmetric four-mer frequencies, sequence landmarks</text>
+<text x="28" y="326.32" font-size="12" fill="#56657a">and depth for each contig.</text>
+</g>
+<g data-stage="contact">
+<rect x="16" y="362" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="374" width="8" height="8" transform="rotate(45 32 378)" fill="#D55E00"/>
+<text x="40" y="381.96" font-size="11" fill="#56657a" font-weight="600">Auxiliary evidence</text>
+<text x="28" y="404.04" font-size="14" fill="#202c3a" font-weight="600">Collect alignment links</text>
+<text x="28" y="424.32" font-size="12" fill="#56657a">Add links from available BAMs, weight the contacts and correct</text>
+<text x="28" y="439.32" font-size="12" fill="#56657a">library bias.</text>
+</g>
+<g data-stage="cluster">
+<rect x="16" y="475" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="487" width="8" height="8" transform="rotate(45 32 491)" fill="#D55E00"/>
+<text x="40" y="494.96" font-size="11" fill="#56657a" font-weight="600">Distance · Clustering core</text>
+<text x="28" y="517.04" font-size="14" fill="#202c3a" font-weight="600">Calibrate and cluster</text>
+<text x="28" y="537.32" font-size="12" fill="#56657a">Calibrate the distance model on contig profiles and contacts, then</text>
+<text x="28" y="552.32" font-size="12" fill="#56657a">cluster the resulting units.</text>
+</g>
+<g data-stage="refine">
+<rect x="16" y="588" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="600" width="8" height="8" transform="rotate(45 32 604)" fill="#D55E00"/>
+<text x="40" y="607.96" font-size="11" fill="#56657a" font-weight="600">Refinement</text>
+<text x="28" y="630.04" font-size="14" fill="#202c3a" font-weight="600">Refine groups and recruit</text>
+<text x="28" y="650.32" font-size="12" fill="#56657a">Merge groups, split distinct modes and recruit contigs using profiles,</text>
+<text x="28" y="665.32" font-size="12" fill="#56657a">contacts and landmarks.</text>
+</g>
+<g data-stage="write">
+<rect x="16" y="701" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="722.04" font-size="14" fill="#202c3a" font-weight="600">Resolve and write bin labels</text>
+<text x="28" y="742.32" font-size="12" fill="#56657a">Reconcile sequence patches and emit one contig name and bin label</text>
+<text x="28" y="757.32" font-size="12" fill="#56657a">for each assigned contig.</text>
+</g>
+<g data-input="contigs">
+<rect x="16" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="86.6667" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="86.6667" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g data-input="depth">
+<rect x="169.333" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Sample depth</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV</text>
+</g>
+<g data-input="bams">
+<rect x="322.667" y="64" width="141.333" height="48" fill="#edf2f3" rx="6"/>
+<text x="393.333" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">BAM manifest</text>
+<text x="393.333" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">text</text>
+</g>
+<g>
+<rect x="16" y="793" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="813.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Bin labels</text>
+<text x="240" y="830.96" font-size="11" fill="#56657a" text-anchor="middle">TSV</text>
+</g>
+<rect x="16" y="859" width="8" height="8" transform="rotate(45 20 863)" fill="#D55E00"/>
+<text x="30" y="866.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

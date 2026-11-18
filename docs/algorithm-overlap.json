@@ -1,0 +1,951 @@
+{
+  "schema_version": "candidate-design-summary/1",
+  "artifact_sha256": "4a2efbd7683376283b4886e64c6b9d8689fdd6341e12f05b3f49288cb8192b31",
+  "tool": "SiltWeaver",
+  "category": "binning",
+  "ontology": {
+    "file": "ontology_v2.yaml",
+    "version": 2,
+    "sha256": "5a37c13c698f09464e667ea0edd2e585491d3ea03fa193e48c5b534606003473",
+    "status": "draft"
+  },
+  "reference": {
+    "id": "binning_sota_v2",
+    "file": "reference/binning_sota_v2.json",
+    "sha256": "094e9987d9b761f63f3278aa90bff5a7cb560956bb59ad1e6e14a1e3faa5f8aa",
+    "tools": [
+      "MetaBAT2",
+      "VAMB",
+      "SemiBin2",
+      "QuickBin",
+      "CONCOCT"
+    ]
+  },
+  "anchors_checked": 261,
+  "analysis_model": "gpt-6.2-astra",
+  "model_effort": "high",
+  "extraction_sha256": "0467ed6d0c70ae0a752116d72fc80a4221cef68ad9f12cf158ae0ccf749d7a8f",
+  "mapping_sha256": "d53b9ac6458adbf9584aef4cdbecddd190d775e9851d0dd42f651bd1f68006e1",
+  "method_similarity": {
+    "MetaBAT2": 0.05405405405405406,
+    "VAMB": 0.10526315789473685,
+    "SemiBin2": 0.052631578947368425,
+    "QuickBin": 0.4464059004896923,
+    "CONCOCT": 0.05555555555555555
+  },
+  "components": [
+    {
+      "slot": "auxiliary_evidence",
+      "concept": "auxiliary_evidence/sequence_overlap/end_overlap_links/exact_suffix_prefix",
+      "mechanism": "The program proposes overlaps between oriented contig ends with a sequence anchor and verifies the overlapping bases exactly.",
+      "evidence": [
+        {
+          "file": "contacts.hpp",
+          "lines": [
+            31,
+            58
+          ],
+          "snippet": "constexpr int cap=256, anchor=21;"
+        },
+        {
+          "file": "contacts.hpp",
+          "lines": [
+            49,
+            58
+          ],
+          "snippet": "ends[2*i+1].put(right++,nt==4?4:3-nt);"
+        },
+        {
+          "file": "contacts.hpp",
+          "lines": [
+            94,
+            101
+          ],
+          "snippet": "if(ends[i][ov-1-k]>=4 || ends[i][ov-1-k]+ends[q][k]!=3) break;"
+        }
+      ]
+    },
+    {
+      "slot": "auxiliary_evidence",
+      "concept": "auxiliary_evidence/read_pair_links/hard_link_grouping/gated_union_find",
+      "mechanism": "The program visits high-trust physical links in descending order and unions their current groups when the pooled composition and depth profiles are compatible.",
+      "evidence": [
+        {
+          "file": "contacts.hpp",
+          "lines": [
+            365,
+            375
+          ],
+          "snippet": "if(d1+d2<reach) hits.push_back({e1,e2,b.pos,mult,0});"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            185,
+            202
+          ],
+          "snippet": "if(e.trust>=1.9f && (e.overlap>=29 || e.pairs>=1.45f)) order.push_back(k);"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            196,
+            202
+          ],
+          "snippet": "if(d.shape>6.2f*f || d.scale>16.f*f || d.comp>11.f*f) continue;"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            162,
+            165
+          ],
+          "snippet": "centers[i].add(centers[j]);parent[j]=i;"
+        }
+      ]
+    },
+    {
+      "slot": "auxiliary_evidence",
+      "concept": "auxiliary_evidence/read_pair_links/soft_link_evidence/threshold_relaxation",
+      "mechanism": "Physical bridge support increases the separation that two candidate bins can tolerate in the consolidation test.",
+      "evidence": [
+        {
+          "file": "modes.hpp",
+          "lines": [
+            199,
+            218
+          ],
+          "snippet": "float threshold=3.30f+.50f*sat+.38f*tiny+link;"
+        },
+        {
+          "file": "modes.hpp",
+          "lines": [
+            218,
+            224
+          ],
+          "snippet": "return measure/threshold;"
+        },
+        {
+          "file": "modes.hpp",
+          "lines": [
+            245,
+            266
+          ],
+          "snippet": "float rank=merge_evidence(f,i,j,sample,l,rivals.strength(i,j));"
+        }
+      ]
+    },
+    {
+      "slot": "composition_features",
+      "concept": "composition_features/kmer_profile/tetranucleotide/sqrt",
+      "mechanism": "The program pools reverse-complement four-mer counts into 136 classes and takes twice the square root of each pseudocounted frequency.",
+      "evidence": [
+        {
+          "file": "signature.hpp",
+          "lines": [
+            20,
+            29
+          ],
+          "snippet": "tetra_index[w]=w>r ? tetra_index[r] : n++;"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            115,
+            126
+          ],
+          "snippet": "base[words.tetra_index[w4]]=2*std::sqrt((c+.25f)/(valid4+.25f*Tetra));"
+        }
+      ]
+    },
+    {
+      "slot": "composition_features",
+      "concept": "composition_features/kmer_profile/multi_k/unlisted",
+      "mechanism": "The program selects five- and six-base motifs using paired crops and combines their observed-minus-expected square-root frequencies in one profile.",
+      "evidence": [
+        {
+          "file": "signature.hpp",
+          "lines": [
+            130,
+            148
+          ],
+          "snippet": "return 2*(std::sqrt((count+.19f)*inv_n)-std::sqrt(expected));"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            298,
+            331
+          ],
+          "snippet": "if((m.k==5 && pentas>=24) || (m.k==6 && hexas>=40)) continue;"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            133,
+            142
+          ],
+          "snippet": "for(int b=0;b<4;++b) count+=six[4*w+b]+six[4*r+b];"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            313,
+            331
+          ],
+          "snippet": "score[j]=var/(stats[0][2*nc+j]/n+0.000035);"
+        }
+      ]
+    },
+    {
+      "slot": "composition_features",
+      "concept": "composition_features/composition_summary/gc_content/fraction",
+      "mechanism": "The program estimates GC fraction from the first base of each valid four-base window and uses it to correct depth.",
+      "evidence": [
+        {
+          "file": "signature.hpp",
+          "lines": [
+            109,
+            128
+          ],
+          "snippet": "for(int j=64;j<192;++j)rich+=four[j];"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            109,
+            114
+          ],
+          "snippet": "gc=double(rich)/valid4;"
+        },
+        {
+          "file": "coverage.hpp",
+          "lines": [
+            59,
+            79
+          ],
+          "snippet": "response+=slopes[s][g]*(std::clamp(a.gc,lo,hi)-std::clamp(.5f,lo,hi));"
+        }
+      ]
+    },
+    {
+      "slot": "composition_features",
+      "concept": "composition_features/linear_transform/discriminant_projection/within_contig_whitened",
+      "mechanism": "The program whitens the covariance of crop-pair means by the covariance of same-contig crop differences and projects centered profiles onto the leading back-transformed axes.",
+      "evidence": [
+        {
+          "file": "signature.hpp",
+          "lines": [
+            334,
+            349
+          ],
+          "snippet": "float f=std::sqrt(.5f*pairs[i].len/RefLen);"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            349,
+            373
+          ],
+          "snippet": "if(j==i) w[i*RawN+j]+=shrink*std::max(w[i*RawN+j],.25/RefLen)+1e-9;"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            374,
+            411
+          ],
+          "snippet": "Matrix u=principal_axes(t,RawN,eval);"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            374,
+            397
+          ],
+          "snippet": "axes[k][i]=v/w[i*RawN+i];"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            282,
+            296
+          ],
+          "snippet": "for(int j=0;j<RawN;++j) centered[j]=r[j]-mean[j];"
+        }
+      ]
+    },
+    {
+      "slot": "composition_features",
+      "concept": "composition_features/linear_transform/fixed_basis_projection/unlisted",
+      "mechanism": "When too few crop pairs are available to train the projection, the program projects only the tetranucleotide block using deterministic signed coefficients.",
+      "evidence": [
+        {
+          "file": "signature.hpp",
+          "lines": [
+            338,
+            342
+          ],
+          "snippet": "axes[k][j]=(mix64(k*RawN+j)&1 ? 1.f : -1.f)*std::sqrt(float(RefLen)/Tetra);"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            334,
+            348
+          ],
+          "snippet": "effective=Dims; bounds={0,Dims,Dims,Dims}; return;"
+        }
+      ]
+    },
+    {
+      "slot": "noise_model",
+      "concept": "noise_model/composition_uncertainty/within_contig_covariance/unlisted",
+      "mechanism": "The program estimates a full within-contig covariance matrix from length-scaled differences between paired crops and regularizes its diagonal before whitening.",
+      "evidence": [
+        {
+          "file": "signature.hpp",
+          "lines": [
+            334,
+            349
+          ],
+          "snippet": "float f=std::sqrt(.5f*pairs[i].len/RefLen);"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            350,
+            372
+          ],
+          "snippet": "double shrink=std::clamp(.035+24./n,.045,.55);"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            349,
+            373
+          ],
+          "snippet": "if(j==i) w[i*RawN+j]+=shrink*std::max(w[i*RawN+j],.25/RefLen)+1e-9;"
+        }
+      ]
+    },
+    {
+      "slot": "noise_model",
+      "concept": "noise_model/composition_uncertainty/length_dependent_variance/fixed_constants",
+      "mechanism": "Composition uncertainty decreases as valid four-mer count to the power \u22120.83, with an additive floor selected for each group of projected coordinates.",
+      "evidence": [
+        {
+          "file": "metric.hpp",
+          "lines": [
+            13,
+            16
+          ],
+          "snippet": "cn=std::pow(float(RefLen)/std::max<int64_t>(valid,1),.83f);"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            414,
+            438
+          ],
+          "snippet": "family[k]=v>.62f ? 2 : (v>.34f ? 1 : 0);"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            108,
+            121
+          ],
+          "snippet": "g.comp+=d2/(noise+floor[h]);"
+        },
+        {
+          "file": "signature.hpp",
+          "lines": [
+            418,
+            436
+          ],
+          "snippet": "v=square(d[cut]/1.036f);"
+        }
+      ]
+    },
+    {
+      "slot": "noise_model",
+      "concept": "noise_model/depth_uncertainty/sampling_error_of_mean/unlisted",
+      "mechanism": "The program models sampling uncertainty on the square-root-depth scale as inversely proportional to contig length after adjustment for the mean of capped per-sample variance-to-mean ratios.",
+      "evidence": [
+        {
+          "file": "metric.hpp",
+          "lines": [
+            13,
+            28
+          ],
+          "snippet": "dn=55.f/std::max(1.,dweight);"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            31,
+            39
+          ],
+          "snippet": "if(c.depth[s]>.1) {dispersion+=std::min(12.f,c.variance[s]/c.depth[s]);++obs;}"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            31,
+            39
+          ],
+          "snippet": "p.dweight=c.has_depth ? p.bp/std::clamp(dispersion/(1.3f*std::max(1.f,obs)),.75f,8.f) : 0;"
+        }
+      ]
+    },
+    {
+      "slot": "noise_model",
+      "concept": "noise_model/heuristic_size_adjustment/size_dependent_thresholds/size_classes",
+      "mechanism": "The program tightens compatibility gates when both linked groups are large and uses a stricter composition limit when the smaller of two seed centers enters a larger size class.",
+      "evidence": [
+        {
+          "file": "metric.hpp",
+          "lines": [
+            187,
+            202
+          ],
+          "snippet": "float f=std::clamp(.66f+.15f*e.trust,.85f,1.85f);"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            196,
+            202
+          ],
+          "snippet": "if(d.shape>6.2f*f || d.scale>16.f*f || d.comp>11.f*f) continue;"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            81,
+            109
+          ],
+          "snippet": "if(!close(m.compare(a,b),std::min(a.bp,b.bp))) continue;"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            65,
+            69
+          ],
+          "snippet": "return g.comp/comp+g.shape/4.5f+g.scale/11.f<1.85f;"
+        }
+      ]
+    },
+    {
+      "slot": "distance",
+      "concept": "distance/noise_normalised_statistic/variance_weighted_sum/shift_shape_decomposition",
+      "mechanism": "The program splits the precision-weighted depth difference into a common abundance change and an orthogonal shape residual, then combines their log-transformed discrepancies with the variance-scaled composition discrepancy.",
+      "evidence": [
+        {
+          "file": "metric.hpp",
+          "lines": [
+            108,
+            121
+          ],
+          "snippet": "g.comp+=d2/(noise+floor[h]);"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            129,
+            141
+          ],
+          "snippet": "dd+=d*d*inv;dm+=d*m*inv;mm+=m*m*inv;"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            121,
+            141
+          ],
+          "snippet": "g.shape=std::max(0.f,dd-along)/std::max(1,ns-1);"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            129,
+            141
+          ],
+          "snippet": "g.scale=along/(1+mm*common*common);"
+        },
+        {
+          "file": "metric.hpp",
+          "lines": [
+            144,
+            147
+          ],
+          "snippet": "+(ns>1 ? (ns+3.f)*positive_log.one_plus(.58f*g.shape) : 0.f);"
+        }
+      ]
+    },
+    {
+      "slot": "clustering_core",
+      "concept": "clustering_core/centroid_clustering/leader_clustering/seeded_then_reassigned",
+      "mechanism": "In descending length order each eligible physical unit joins a compatible center or starts one, after which the program repeatedly reassigns units and robustly updates the retained centers.",
+      "evidence": [
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            29,
+            44
+          ],
+          "snippet": "std::stable_sort(order.begin(),order.end(),[&](int a,int b){return p[a].bp>p[b].bp;});"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            50,
+            61
+          ],
+          "snippet": "else if(k<cap) {id=k;bins.push_back(a);}"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            252,
+            274
+          ],
+          "snippet": "double wd=q.dweight/std::max(1.f,std::max(g.shape/2.2f,g.scale/4.f));"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            277,
+            279
+          ],
+          "snippet": "seed();coalesce();prune();fit(7);"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            232,
+            239
+          ],
+          "snippet": "float score=m.energy(g)+bias[j];"
+        }
+      ]
+    },
+    {
+      "slot": "clustering_core",
+      "concept": "clustering_core/hierarchical_clustering/agglomerative/statistic_ordered",
+      "mechanism": "Before pruning and reassignment, the program orders compatible seed-center merge proposals by energy and rechecks each proposal against the updated pooled centers.",
+      "evidence": [
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            65,
+            75
+          ],
+          "snippet": "for(int pass=0;pass<5 && bins.size()>1;++pass) {"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            81,
+            109
+          ],
+          "snippet": "if(!close(m.compare(a,b),std::min(a.bp,b.bp))) continue;"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            277,
+            279
+          ],
+          "snippet": "seed();coalesce();prune();fit(7);"
+        },
+        {
+          "file": "cluster.hpp",
+          "lines": [
+            65,
+            69
+          ],
+          "snippet": "return g.comp/comp+g.shape/4.5f+g.scale/11.f<1.85f;"
+        }
+      ]
+    },
+    {
+      "slot": "refinement",
+      "concept": "refinement/merge/statistical_merge_test/threshold_tests",
+      "mechanism": "The program merges fitted bins when projected member distributions pass a separation threshold that accounts for composition, depth, physical bridges, size imbalance and shared sequence landmarks.",
+      "evidence": [
+        {
+          "file": "modes.hpp",
+          "lines": [
+            196,
+            224
+          ],
+          "snippet": "float measure=std::max({sep[2],.95f*sep[0],.97f*sep[1]});"
+        },
+        {
+          "file": "modes.hpp",
+          "lines": [
+            134,
+            157
+          ],
+          "snippet": "constexpr float q[]={.10f,.16f,.50f,.84f,.90f};"
+        },
+        {
+          "file": "modes.hpp",
+          "lines": [
+            161,
+            168
+          ],
+          "snippet": "return std::max(0.f,std::min(diff/std::max(.025f,sd),2.15f+5.4f*gap));"
+        },
+        {
+          "file": "modes.hpp",
+          "lines": [
+            218,
+            224
+          ],
+          "snippet": "return measure/threshold;"
+        },
+        {
+          "file": "modes.hpp",
+          "lines": [
+            259,
+            286
+          ],
+          "snippet": "if(rank<1.f) entries[omp_get_thread_num()].push_back({rank,std::min(i,j),std::max(i,j)});"
+        }
+      ]
+    },
+    {
+      "slot": "refinement",
+      "concept": "refinement/split/mixture_model_split/unlisted",
+      "mechanism": "The program fits one and two heavy-tailed components on candidate axes and splits a bin when penalized likelihood gain, arm separation, posterior overlap and physical-link checks support the split.",
+      "evidence": [
+        {
+          "file": "split.hpp",
+          "lines": [
+            13,
+            18
+          ],
+          "snippet": "float base=1.f+square(z-c.mean)/(7.f*v);"
+        },
+        {
+          "file": "split.hpp",
+          "lines": [
+            25,
+            43
+          ],
+          "snippet": "double q=a.w*pr[j]/total;"
+        },
+        {
+          "file": "split.hpp",
+          "lines": [
+            69,
+            82
+          ],
+          "snippet": "mix.gain=(ll2-ll1)/w-(1.9*std::log(neff)+2.2)/neff;"
+        },
+        {
+          "file": "split.hpp",
+          "lines": [
+            280,
+            307
+          ],
+          "snippet": "if(crosses>=3 && crosses>=.15*std::min(num[0],num[1]) && crosses>.23*links.size())continue;"
+        },
+        {
+          "file": "split.hpp",
+          "lines": [
+            343,
+            352
+          ],
+          "snippet": "f.bins[i]=result[i].low;f.bins.push_back(result[i].high);++count;"
+        }
+      ]
+    },
+    {
+      "slot": "refinement",
+      "concept": "refinement/recruitment/centroid_assignment/unlisted",
+      "mechanism": "The program scores individual contigs against fitted bin profiles using predictive energy, local depth corrections, a possible integer-copy adjustment, a size prior and a bonus for the original linked unit's bin.",
+      "evidence": [
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            107,
+            123
+          ],
+          "snippet": "en=std::min(en,m.energy(folded)+7.8f+1.6f*std::log(float(k)));"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            133,
+            142
+          ],
+          "snippet": "std::copy_n(list.begin(),take,choices[i].begin());"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            107,
+            123
+          ],
+          "snippet": "en+=bias[j]+reg.norm[level[i]];"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            115,
+            123
+          ],
+          "snippet": "if(unit_bin[i]==j && fit.units.p[fit.units.unit[i]].bp>a.bp)"
+        }
+      ]
+    },
+    {
+      "slot": "refinement",
+      "concept": "refinement/recruitment/neighbour_vote/link_neighbours",
+      "mechanism": "Contigs synchronously update their labels with trust-weighted votes from physically linked neighbors, whose labels can introduce bins outside the original shortlist.",
+      "evidence": [
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            77,
+            96
+          ],
+          "snippet": "adj[head[a]++]={b,weight};adj[head[b]++]={a,weight};"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            174,
+            206
+          ],
+          "snippet": "c.score-=std::min(31.f,vote);"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            78,
+            90
+          ],
+          "snippet": "float weight=std::min(16.f,3.f*e.trust);"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            174,
+            196
+          ],
+          "snippet": "for(int pass=0;pass<6;++pass) {"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            198,
+            220
+          ],
+          "snippet": "consider({item.id,score(i,item.id)},item.score);"
+        }
+      ]
+    },
+    {
+      "slot": "refinement",
+      "concept": "refinement/purification/outlier_removal/similarity_recheck",
+      "mechanism": "After voting, the program removes a weakly linked short contig's label if its profile discrepancies are jointly extreme or if poor profile agreement accompanies a narrow winning margin.",
+      "evidence": [
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            223,
+            231
+          ],
+          "snippet": "if(margin[i]<.65f && (d.comp>3.4f || d.shape>3.2f)) {"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            225,
+            231
+          ],
+          "snippet": "else if(d.comp>17.f && d.shape>13.f && d.scale>15.f) label[i]=-1;"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            233,
+            238
+          ],
+          "snippet": "for(auto &v:pending) {v.first=representative[v.first];v.second=representative[v.second];}"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            42,
+            45
+          ],
+          "snippet": "if(v.first>=0 && v.second>=0 && bins[v.first]==bins[v.second])"
+        }
+      ]
+    },
+    {
+      "slot": "refinement",
+      "concept": "refinement/merge/connectivity_merge/unlisted",
+      "mechanism": "The program attaches a small donor bin to a compatible host when independent donor ends support the connection and the host receives a sufficient share of the donor's outgoing contact support.",
+      "evidence": [
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            232,
+            239
+          ],
+          "snippet": "attach_satellites(label,p,edges,fit,rivals);"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            22,
+            34
+          ],
+          "snippet": "if(pooled[a].bp>190000 || pooled[a].bp>.15*pooled[b].bp) continue;"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            40,
+            58
+          ],
+          "snippet": "bool multiple=s.independent_partners && s.direct>=.72f && s.weight>=1.5f;"
+        },
+        {
+          "file": "recruit.hpp",
+          "lines": [
+            64,
+            71
+          ],
+          "snippet": "if(received[b]+pooled[a].bp>(w>5.5f?.16:.09)*pooled[b].bp)continue;"
+        }
+      ]
+    },
+    {
+      "slot": "refinement",
+      "concept": "refinement/merge/rule_threshold_merge/multi_criteria",
+      "mechanism": "The program attaches a small bin to a host when its composition windows fit the host's local window neighborhoods and the pair passes depth, rivalry and runner-up gates.",
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            40,
+            45
+          ],
+          "snippet": "patch_reconciliation(bins,profiles,cluster,patches,rivals);"
+        },
+        {
+          "file": "patch_join.hpp",
+          "lines": [
+            44,
+            53
+          ],
+          "snippet": "a.radius=nearest(a,m)[3].first;if(a.radius<1e27f)radii.push_back(a.radius);"
+        },
+        {
+          "file": "patch_join.hpp",
+          "lines": [
+            58,
+            75
+          ],
+          "snippet": "float score=.7f*values[values.size()/2]+.3f*values[int(.82*(values.size()-1))];"
+        },
+        {
+          "file": "patch_join.hpp",
+          "lines": [
+            89,
+            105
+          ],
+          "snippet": "if(b.bp<190000 || a.bp>.105f*b.bp || !b.dweight || rival.strength(i,j)>.34f)continue;"
+        },
+        {
+          "file": "patch_join.hpp",
+          "lines": [
+            125,
+            141
+          ],
+          "snippet": "if(best<0 || first+.37f>second)continue;"
+        }
+      ]
+    }
+  ],
+  "unmapped": [
+    {
+      "slot": "composition_features",
+      "description": "The program selects a local strand and reading frame using stop-delimited spans and adds a square-root frequency profile of the 64 codons counted in that frame.",
+      "evidence": [
+        "rows.composition_features.evidence[3]",
+        "rows.composition_features.evidence[5]",
+        "formulas[0].evidence[2]"
+      ],
+      "reason": "No composition method represents frame-selected codon usage. The multi_k mapping accounts for the selected five- and six-base motif profile."
+    },
+    {
+      "slot": "coverage_features",
+      "description": "Each sample contributes the square root of its mean depth, and pooled profiles average these transformed values by effective depth weight.",
+      "evidence": [
+        "rows.coverage_features.evidence[0]",
+        "rows.coverage_features.evidence[1]"
+      ],
+      "reason": "The absolute_depth family offers only raw_mean and log_mean. A square root preserves absolute abundance but fits neither method."
+    },
+    {
+      "slot": "coverage_features",
+      "description": "The program corrects square-root depth using sample-specific GC trends validated on physical links and can adjust the reference again using a within-bin GC trend during recruitment.",
+      "evidence": [
+        "rows.coverage_features.evidence[3]",
+        "rows.coverage_features.evidence[5]",
+        "formulas[7].evidence[2]",
+        "formulas[7].evidence[6]",
+        "formulas[7].evidence[7]"
+      ],
+      "reason": "No coverage method covers GC-dependent bias correction. The log ratio is a regression response, not the stored per-sample depth feature."
+    },
+    {
+      "slot": "noise_model",
+      "description": "The program calibrates common and sample-specific fractional depth scatter from physical contacts, then shrinks bin-local scatter estimates toward the global values and adjusts recruitment scores for the change in covariance volume.",
+      "evidence": [
+        "formulas[3].evidence[0]",
+        "formulas[3].evidence[2]",
+        "formulas[3].evidence[3]",
+        "formulas[8].evidence[1]",
+        "formulas[8].evidence[2]"
+      ],
+      "reason": "No depth-uncertainty method describes correlated fractional scatter around a profile. This term persists alongside the length-dependent sampling error and measures spread rather than the standard error of a bin mean."
+    },
+    {
+      "slot": "auxiliary_evidence",
+      "description": "Shared internal DNA and peptide words link sequence tiles, and excess cross-bin matches relative to within-bin duplication can oppose a merge, support a split or penalize recruitment.",
+      "evidence": [
+        "distinctive_components[2].evidence[1]",
+        "distinctive_components[2].evidence[2]",
+        "distinctive_components[2].evidence[4]",
+        "formulas[9].evidence[1]",
+        "rows.additional_evidence.evidence[9]",
+        "rows.refinement.evidence[12]"
+      ],
+      "reason": "No auxiliary method represents internal shared-locus or duplication evidence. These tile matches require neither terminal overlap nor known single-copy markers."
+    },
+    {
+      "slot": "refinement",
+      "description": "During recruitment the program learns local discriminants for competing bin pairs from their pooled within-bin covariance and uses agreement across folds to adjust candidate scores before repeating neighbor voting.",
+      "evidence": [
+        "distinctive_components[7].evidence[4]",
+        "distinctive_components[7].evidence[5]",
+        "distinctive_components[7].evidence[6]",
+        "distinctive_components[7].evidence[7]",
+        "rows.refinement.evidence[14]"
+      ],
+      "reason": "No refinement method covers a bin-pair-specific discriminant correction. The global composition projection uses same-contig crop variation and acts before clustering."
+    }
+  ],
+  "interpretation": "Algorithmic similarity and reference-relative distinctiveness only. Scores depend on the ontology version and the named reference library; they are not percentages, not evidence of code copying or of access to source code, and an unexplained component is not evidence of novelty. draft ontology, not reviewed by a domain expert"
+}

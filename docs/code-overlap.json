@@ -1,0 +1,60 @@
+{
+  "tokens": 50128,
+  "languages": {
+    "Python": 4.6,
+    "C++": 95.4
+  },
+  "any": 0.0,
+  "overlap": [
+    {
+      "package": "BBTools",
+      "percent": 0.0,
+      "version": "40.02",
+      "matched_tokens": 0
+    },
+    {
+      "package": "CONCOCT",
+      "percent": 0.0,
+      "version": "1.1.0",
+      "matched_tokens": 0
+    },
+    {
+      "package": "MetaBAT 2",
+      "percent": 0.0,
+      "version": "2.18 (build 23_gc869c52)",
+      "matched_tokens": 0
+    },
+    {
+      "package": "SemiBin2",
+      "percent": 0.0,
+      "version": "2.4.1",
+      "matched_tokens": 0
+    },
+    {
+      "package": "Vamb",
+      "percent": 0.0,
+      "version": "5.0.4",
+      "matched_tokens": 0
+    },
+    {
+      "package": "WarpBin",
+      "percent": 0.0,
+      "version": "906faa8c",
+      "matched_tokens": 0
+    }
+  ],
+  "tool": "SiltWeaver",
+  "category": "binning",
+  "artifact_sha256": "4a2efbd7683376283b4886e64c6b9d8689fdd6341e12f05b3f49288cb8192b31",
+  "matched_tokens_any": 0,
+  "method": {
+    "k": 40,
+    "min_distinct": 8,
+    "noise_floor_median": 0.0,
+    "noise_floor_p95": 0.74,
+    "summary": "Share of a tool's source tokens, with names, numbers and strings normalized, inside a run of 40 tokens that also occurs in the source of an established tool of the same category, ignoring runs with fewer than 8 distinct symbols (tables, repetitive blocks).",
+    "tokenizer": "pygments 2.21.0"
+  },
+  "source_manifest_sha256": "d59e2d5bdbf8dc8a26b038b03551e55bc6c275fd2b3c5105ce39ea0070bb771b",
+  "unavailable": {}
+}
